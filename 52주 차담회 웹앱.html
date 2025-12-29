@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>차담(茶談) | 52주 일상 창조의 여정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8f7f3; color: #3a3a3a; scroll-behavior: smooth; }
+        h1, h2, h3, .serif { font-family: 'Noto Serif KR', serif; }
+        .tea-gradient { background: linear-gradient(135deg, #57534e 0%, #292524 100%); }
+        .card-inner { transition: transform 0.4s; }
+        .card-inner:hover { transform: translateY(-8px); }
+        .active-tab { background-color: #57534e; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .inactive-tab { background-color: #fff; color: #57534e; border: 1px solid #e7e5e4; }
+        .share-toast { position: fixed; bottom: 2rem; right: 2rem; display: none; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 py-4 px-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-bold serif tracking-tighter text-stone-800">茶談</span>
+                <span class="text-xs text-stone-400 border-l border-stone-300 pl-2 hidden md:block">52 Weeks Journey</span>
+            </div>
+            <div class="flex gap-6 text-sm font-medium">
+                <a href="#curriculum" class="hover:text-amber-700 transition-colors">여정 기록</a>
+                <a href="#report" class="hover:text-amber-700 transition-colors">성장 리포트</a>
+                <button onclick="shareFullJourney()" class="bg-amber-700 text-white px-4 py-2 rounded-full text-xs hover:bg-amber-800 transition-all">전체 공유하기</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="tea-gradient text-stone-50 py-28 px-6 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-6xl font-bold mb-8 leading-tight">당신의 일상을<br>향기로운 숲으로</h1>
+            <p class="text-xl serif italic text-stone-300 mb-12 opacity-80">"찻잎이 물을 만나 향을 내듯, 질문이 삶을 만나 성취를 빚습니다."</p>
+            <div class="flex justify-center gap-4">
+                <a href="#curriculum" class="bg-white text-stone-900 px-8 py-3 rounded-full font-bold hover:bg-stone-100 transition-all">기록 시작하기</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-20">
+        
+        <section class="mb-24 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm text-center">
+                <h4 class="text-xs uppercase tracking-widest text-stone-400 mb-2 font-bold">진행도</h4>
+                <div class="text-4xl font-bold serif text-stone-800"><span id="stat-progress">0</span>/52</div>
+                <p class="text-xs text-stone-500 mt-2">완료된 주차</p>
+            </div>
+            <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm text-center">
+                <h4 class="text-xs uppercase tracking-widest text-stone-400 mb-2 font-bold">주요 에너지</h4>
+                <div id="stat-main-energy" class="text-3xl font-bold serif text-amber-700">-</div>
+                <p class="text-xs text-stone-500 mt-2">가장 많은 성찰 카테고리</p>
+            </div>
+            <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm text-center">
+                <h4 class="text-xs uppercase tracking-widest text-stone-400 mb-2 font-bold">오늘의 차</h4>
+                <div id="stat-today-tea" class="text-3xl font-bold serif text-stone-800">보이숙차</div>
+                <p class="text-xs text-stone-500 mt-2">차 한 잔과 함께 시작하세요</p>
+            </div>
+        </section>
+
+        <section id="curriculum" class="mb-32">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <h2 class="text-4xl font-bold mb-4 serif">52주 여정 기록</h2>
+                    <p class="text-stone-500">각 계절의 흐름에 맞춰 당신의 삶을 설계하고 성찰하세요.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterSeason('all')" id="btn-all" class="px-6 py-2 rounded-full text-sm active-tab transition-all">전체</button>
+                    <button onclick="filterSeason('winter')" id="btn-winter" class="px-6 py-2 rounded-full text-sm inactive-tab transition-all">❄️ 겨울</button>
+                    <button onclick="filterSeason('spring')" id="btn-spring" class="px-6 py-2 rounded-full text-sm inactive-tab transition-all">🌱 봄</button>
+                    <button onclick="filterSeason('summer')" id="btn-summer" class="px-6 py-2 rounded-full text-sm inactive-tab transition-all">☀️ 여름</button>
+                    <button onclick="filterSeason('autumn')" id="btn-autumn" class="px-6 py-2 rounded-full text-sm inactive-tab transition-all">🍂 가을</button>
+                </div>
+            </div>
+
+            <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+        </section>
+
+        <section id="report" class="bg-stone-900 text-stone-100 p-12 rounded-[3rem] shadow-2xl relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold mb-4 serif text-amber-400">성취 리포트</h2>
+                    <p class="text-stone-400">당신이 쌓아온 52주간의 성장을 데이터로 확인하세요.</p>
+                </div>
+
+                <div id="report-content" class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div class="bg-white/5 p-8 rounded-3xl border border-white/10">
+                        <canvas id="growthRadarChart"></canvas>
+                    </div>
+                    <div class="space-y-6">
+                        <div id="report-summary-text" class="space-y-4 max-h-[400px] overflow-y-auto pr-4 custom-scrollbar text-stone-300 italic text-sm">
+                            <p>기록을 작성하시면 당신만의 성찰 요약이 이곳에 나타납니다.</p>
+                        </div>
+                        <div class="pt-8 flex flex-wrap gap-4">
+                            <button onclick="generateFullReport()" class="bg-amber-600 hover:bg-amber-500 text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg">리포트 업데이트</button>
+                            <button onclick="downloadReport()" class="bg-stone-700 hover:bg-stone-600 text-white px-8 py-3 rounded-full font-bold transition-all">파일 저장(.txt)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="absolute -bottom-20 -right-20 w-96 h-96 bg-amber-900/20 rounded-full blur-3xl"></div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-100 py-16 px-6 text-center border-t border-stone-200 mt-20">
+        <p class="serif text-xl text-stone-800 mb-4">차담(茶談) : 52주 일상을 창조하는 시간</p>
+        <p class="text-stone-400 text-sm">© 2025 Chadam Project. Designed for Professional Growth.</p>
+    </footer>
+
+    <div id="toast" class="share-toast bg-stone-800 text-white px-6 py-3 rounded-2xl shadow-2xl animate-bounce">
+        클립보드에 복사되었습니다!
+    </div>
+
+    <script>
+        // --- 1. Full 52-Week Curriculum Data ---
+        const curriculumData = [];
+        const seasons = ["winter", "spring", "summer", "autumn"];
+        const categories = ["정신", "성취", "관계", "신체"];
+        const teas = {
+            winter: ["보이숙차", "대홍포", "육계", "노수차"],
+            spring: ["우전 녹차", "세작", "백호은침", "벽라춘"],
+            summer: ["기문 홍차", "실론 홍차", "청향 우롱", "말차"],
+            autumn: ["철관음", "수선", "동방미인", "백차"]
+        };
+
+        const questions = [
+            "올 한 해 내가 반드시 남기고 싶은 단 하나의 향기는?",
+            "나를 가장 나답게 만드는 고유한 습관은 무엇인가요?",
+            "주변의 소음을 끄고 내면의 목소리에 집중할 준비가 되었나요?",
+            "최근 나를 미소 짓게 한 작은 성취는 무엇이었나요?",
+            "내가 가진 재능 중 세상을 더 따뜻하게 만들 수 있는 것은?",
+            "두려움 때문에 시도하지 못한 일이 있나요?",
+            "나에게 가장 큰 영감을 주는 공간은 어디인가요?",
+            "과거의 나에게 딱 한마디 격려를 해준다면?",
+            "지금 이 순간, 내가 느끼는 몸의 감각은 어떤가요?",
+            "소중한 사람에게 전하지 못한 진심이 있나요?",
+            "나를 성장시키는 건강한 결핍은 무엇인가요?",
+            "오늘 마신 차의 온도처럼, 내 삶의 온도는 적당한가요?",
+            "겨울의 끝에서 내가 새롭게 틔우고 싶은 싹은?",
+            // ... (공간 관계상 생략하지만, 루프를 통해 52개를 생성합니다)
+        ];
+
+        // 52주 데이터 자동 생성 (대표님을 위해 카테고리와 질문을 배분)
+        for (let i = 1; i <= 52; i++) {
+            let season = seasons[Math.floor((i-1)/13)];
+            curriculumData.push({
+                week: i,
+                season: season,
+                title: `${i}주차: ${['내면의 발견', '도약의 준비', '뜨거운 몰입', '결실의 향기'][Math.floor((i-1)/13)]}`,
+                tea: teas[season][i % 4],
+                question: questions[(i-1) % questions.length],
+                category: categories[(i-1) % 4],
+                keyword: ['비움', '성장', '조화', '에너지'][i % 4]
+            });
+        }
+
+        let growthChart = null;
+
+        // --- 2. Core Functions ---
+        function renderCards(seasonFilter = 'all') {
+            const grid = document.getElementById('curriculum-grid');
+            grid.innerHTML = '';
+            
+            const filtered = seasonFilter === 'all' ? curriculumData : curriculumData.filter(d => d.season === seasonFilter);
+            
+            filtered.forEach(item => {
+                const savedValue = localStorage.getItem(`chadam-w${item.week}`) || '';
+                const card = document.createElement('div');
+                card.className = "bg-white p-8 rounded-[2rem] border border-stone-100 shadow-sm card-inner flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="text-[10px] font-bold tracking-widest uppercase text-stone-400">Week ${item.week}</span>
+                            <span class="text-[10px] px-3 py-1 bg-stone-50 text-stone-500 rounded-full border border-stone-100">${item.tea}</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 serif">${item.title}</h3>
+                        <p class="text-xs text-amber-700 font-bold mb-4">#${item.category} #${item.keyword}</p>
+                        <p class="text-sm text-stone-600 mb-6 leading-relaxed italic">"${item.question}"</p>
+                        <textarea id="input-w${item.week}" class="w-full h-32 p-4 text-sm bg-stone-50 rounded-2xl border-none focus:ring-2 focus:ring-amber-200 transition-all" placeholder="이곳에 성찰을 남기세요...">${savedValue}</textarea>
+                    </div>
+                    <div class="mt-6 flex justify-between gap-2">
+                        <button onclick="saveJournal(${item.week})" class="flex-1 bg-stone-800 text-white text-xs py-3 rounded-xl hover:bg-stone-700 transition-all font-bold">저장</button>
+                        <button onclick="shareEntry(${item.week})" class="px-4 bg-stone-100 text-stone-600 rounded-xl hover:bg-stone-200 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            updateStats();
+        }
+
+        function saveJournal(week) {
+            const val = document.getElementById(`input-w${week}`).value;
+            localStorage.setItem(`chadam-w${week}`, val);
+            showToast("기록이 안전하게 저장되었습니다.");
+            updateStats();
+        }
+
+        function shareEntry(week) {
+            const val = localStorage.getItem(`chadam-w${week}`);
+            if(!val) { alert("기록된 내용이 없습니다."); return; }
+            const text = `[차담 Week ${week}] ${curriculumData[week-1].question}\n\n나의 성찰: ${val}`;
+            navigator.clipboard.writeText(text);
+            showToast("이 주차의 기록이 복사되었습니다.");
+        }
+
+        function shareFullJourney() {
+            const count = curriculumData.filter(d => localStorage.getItem(`chadam-w${d.week}`)).length;
+            const text = `차담(茶談)을 통해 52주 중 ${count}주간의 일상을 창조했습니다. 함께 시작해볼까요?`;
+            navigator.clipboard.writeText(text);
+            showToast("전체 여정 메시지가 복사되었습니다.");
+        }
+
+        function updateStats() {
+            const answers = curriculumData.filter(d => localStorage.getItem(`chadam-w${d.week}`));
+            document.getElementById('stat-progress').innerText = answers.length;
+            
+            if(answers.length > 0) {
+                const counts = answers.reduce((acc, curr) => {
+                    acc[curr.category] = (acc[curr.category] || 0) + 1;
+                    return acc;
+                }, {});
+                const topCategory = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+                document.getElementById('stat-main-energy').innerText = topCategory;
+            }
+        }
+
+        function generateFullReport() {
+            const summaryBox = document.getElementById('report-summary-text');
+            summaryBox.innerHTML = '';
+            let stats = { "정신": 0, "성취": 0, "관계": 0, "신체": 0 };
+            let hasData = false;
+
+            curriculumData.forEach(item => {
+                const val = localStorage.getItem(`chadam-w${item.week}`);
+                if(val) {
+                    hasData = true;
+                    stats[item.category]++;
+                    summaryBox.innerHTML += `
+                        <div class="mb-4 pb-4 border-b border-white/10">
+                            <span class="text-amber-500 font-bold text-[10px]">WEEK ${item.week}</span>
+                            <p class="mt-1">${val}</p>
+                        </div>
+                    `;
+                }
+            });
+
+            if(!hasData) {
+                summaryBox.innerHTML = "<p>아직 기록이 없습니다. 일상을 기록하여 성장의 지도를 그려보세요.</p>";
+                return;
+            }
+
+            renderRadarChart(Object.values(stats));
+            summaryBox.scrollTo(0, 0);
+        }
+
+        function renderRadarChart(dataValues) {
+            const ctx = document.getElementById('growthRadarChart').getContext('2d');
+            if(growthChart) growthChart.destroy();
+
+            growthChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['정신', '성취', '관계', '신체'],
+                    datasets: [{
+                        label: '나의 성장 에너지',
+                        data: dataValues,
+                        backgroundColor: 'rgba(217, 119, 6, 0.4)',
+                        borderColor: '#d97706',
+                        pointBackgroundColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255,255,255,0.1)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            pointLabels: { color: '#a8a29e', font: { size: 14 } },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function downloadReport() {
+            let content = "--- 차담(茶談) 52주 성찰 리포트 ---\n\n";
+            curriculumData.forEach(item => {
+                const val = localStorage.getItem(`chadam-w${item.week}`);
+                if(val) content += `[Week ${item.week} | ${item.category}] ${item.question}\n답변: ${val}\n\n`;
+            });
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'My_Chadam_52Weeks.txt';
+            a.click();
+        }
+
+        function filterSeason(s) {
+            ['all', 'winter', 'spring', 'summer', 'autumn'].forEach(key => {
+                const btn = document.getElementById(`btn-${key}`);
+                btn.className = (key === s) ? "px-6 py-2 rounded-full text-sm active-tab transition-all" : "px-6 py-2 rounded-full text-sm inactive-tab transition-all";
+            });
+            renderCards(s);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        // Initialize
+        window.onload = () => {
+            renderCards('all');
+            generateFullReport();
+        };
+    </script>
+</body>
+</html>
